@@ -10,7 +10,7 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[       154,          7]
-NotebookDataLength[   9354085,     154178]
+NotebookDataLength[   9354080,     154178]
 NotebookOptionsPosition[   9349917,     154103]
 NotebookOutlinePosition[   9350309,     154119]
 CellTagsIndexPosition[   9350266,     154116]
@@ -154102,7 +154102,7 @@ lz/2/WL4L/8PJTrKOA==\
 }, Open  ]]
 },
 WindowSize->{808, 750},
-WindowMargins->{{36, Automatic}, {16, Automatic}},
+WindowMargins->{{91, Automatic}, {Automatic, 20}},
 FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (May 19, 2026)",
 StyleDefinitions->"Default.nb",
 ExpressionUUID->"49b7bbf0-f6fc-4ca9-9555-49afd6076925"
@@ -154165,22 +154165,24 @@ Cell[49570, 1253, 378, 11, 29, "Input",ExpressionUUID->"a9721fb1-33a6-42dc-9fac-
 Cell[49951, 1266, 67419, 1189, 382, "Output",ExpressionUUID->"1d643c0c-540d-46c2-be6a-6ebde071cfe7"]
 }, Open  ]],
 Cell[CellGroupData[{
-Cell[117407, 2460, 379, 11, 29, "Input",ExpressionUUID->"fbe8f324-0bc3-4b95-96b6-3f67c824a17a"],
-Cell[117789, 2473, 133437, 2268, 382, "Output",ExpressionUUID->"5d9f00d3-1895-4aff-9e43-7f76f212f48b"]
+Cell[117407, 2460, 379, 11, 70, "Input",ExpressionUUID->"fbe8f324-0bc3-4b95-96b6-3f67c824a17a"],
+Cell[117789, 2473, 133437, 2268, 70, "Output",ExpressionUUID->"5d9f00d3-1895-4aff-9e43-7f76f212f48b"]
 }, Open  ]],
 Cell[CellGroupData[{
-Cell[251263, 4746, 334, 9, 29, "Input",ExpressionUUID->"241e0199-a58a-4f75-bf2f-6597f48c5863"],
-Cell[251600, 4757, 57964, 996, 382, "Output",ExpressionUUID->"824946f9-6ae1-4b76-8c2e-6e5e7d7c6299"]
+Cell[251263, 4746, 334, 9, 70, "Input",ExpressionUUID->"241e0199-a58a-4f75-bf2f-6597f48c5863"],
+Cell[251600, 4757, 57964, 996, 70, "Output",ExpressionUUID->"824946f9-6ae1-4b76-8c2e-6e5e7d7c6299"]
 }, Open  ]],
 Cell[CellGroupData[{
-Cell[309601, 5758, 1246, 36, 90, "Input",ExpressionUUID->"c088fd6f-4f5c-4c78-8ee8-a49e7488c199"],
-Cell[310850, 5796, 1230, 33, 449, "Output",ExpressionUUID->"4d6778bf-3465-4112-9907-65a5f2ac39ad"]
+Cell[309601, 5758, 1246, 36, 70, "Input",ExpressionUUID->"c088fd6f-4f5c-4c78-8ee8-a49e7488c199"],
+Cell[310850, 5796, 1230, 33, 70, "Output",ExpressionUUID->"4d6778bf-3465-4112-9907-65a5f2ac39ad"]
 }, Open  ]],
 Cell[CellGroupData[{
-Cell[312117, 5834, 1858, 52, 111, "Input",ExpressionUUID->"060771b9-c3a9-47ad-987f-9bcb22fb4632"],
-Cell[313978, 5888, 9035923, 148212, 233, "Output",ExpressionUUID->"e1af7ab8-18b1-4408-8ade-c5634cf2d708"]
+Cell[312117, 5834, 1858, 52, 70, "Input",ExpressionUUID->"060771b9-c3a9-47ad-987f-9bcb22fb4632"],
+Cell[313978, 5888, 9035923, 148212, 70, "Output",ExpressionUUID->"e1af7ab8-18b1-4408-8ade-c5634cf2d708"]
 }, Open  ]]
 }
 ]
 *)
+
+(* End of internal cache information *)
 
