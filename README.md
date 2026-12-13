@@ -16,3 +16,4 @@ Laminar Flow—Wolfram Documentation
 https://reference.wolfram.com/language/PDEModels/tutorial/FluidDynamics/LaminarFlow.html#1593586754
 <img width="1478" height="720" alt="image" src="https://github.com/user-attachments/assets/e5b7a957-c92d-4c07-975f-d349cbde6372" />
 
+<img width="636" height="264" alt="image" src="https://github.com/user-attachments/assets/88535e58-9e3b-4fd8-bdf4-ac98a0e70de5" />
