@@ -17,5 +17,5 @@ https://reference.wolfram.com/language/PDEModels/tutorial/FluidDynamics/LaminarF
 <img width="1478" height="720" alt="image" src="https://github.com/user-attachments/assets/e5b7a957-c92d-4c07-975f-d349cbde6372" />
 
 <img width="636" height="264" alt="image" src="https://github.com/user-attachments/assets/88535e58-9e3b-4fd8-bdf4-ac98a0e70de5" />
-<img width="383" height="272" alt="image" src="https://github.com/user-attachments/assets/73b9c5f1-66d0-40e3-ae8e-4b40cfaa397d" />
+<img width="408" height="288" alt="image" src="https://github.com/user-attachments/assets/52f07294-21cd-4973-9433-f80cd45e607f" />
 <img width="724" height="560" alt="image" src="https://github.com/user-attachments/assets/36228097-4b79-4fec-bc49-b74b104bc88f" />
