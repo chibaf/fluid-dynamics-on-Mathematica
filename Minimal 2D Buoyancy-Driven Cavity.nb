@@ -1,0 +1,1035 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     50864,       1025]
+NotebookOptionsPosition[     48896,        991]
+NotebookOutlinePosition[     49286,       1007]
+CellTagsIndexPosition[     49243,       1004]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{"Geometry", "&"}], " ", "domain"}], "*)"}], "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{"Needs", "[", "\"\<NDSolve`FEM`\>\"", "]"}], "\n", 
+   RowBox[{
+    RowBox[{"reg", "=", 
+     RowBox[{"Rectangle", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"0", ",", "0"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"1", ",", "1"}], "}"}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"mesh", "=", 
+     RowBox[{"ToElementMesh", "[", 
+      RowBox[{"reg", ",", 
+       RowBox[{"MaxCellMeasure", "->", "0.002"}]}], "]"}]}], 
+    ";"}]}]}]], "Input",
+ CellChangeTimes->{{4.006285342070445*^9, 4.006285342070518*^9}, 
+   4.006285376383355*^9, 4.006285420170971*^9},
+ CellLabel->"In[1]:=",ExpressionUUID->"f4ffb04a-6fa7-426c-bf71-068e71b2ca6a"],
+
+Cell[BoxData[
+ RowBox[{"\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{"Parameters", " ", 
+    RowBox[{"(", 
+     RowBox[{"dimensionless", "-", 
+      RowBox[{
+       RowBox[{"style", "/", "representative"}], " ", "values"}]}], ")"}]}], 
+   "*)"}], "\n", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"\[Rho]0", "=", "1.0"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"\[Mu]", "=", "0.01"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"\[Alpha]", "=", "0.01"}], ";"}], "      ", 
+   RowBox[{"(*", 
+    RowBox[{"thermal", " ", "diffusivity", " ", 
+     RowBox[{"k", "/", 
+      RowBox[{"(", 
+       RowBox[{"\[Rho]", " ", "Cp"}], ")"}]}]}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"g", "=", "1.0"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"\[Beta]", "=", "0.1"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"TRef", "=", "0.0"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"tEnd", "=", "5.0"}], ";"}]}]}]], "Input",
+ CellChangeTimes->{{4.006285342070445*^9, 4.006285342070518*^9}, 
+   4.006285376383355*^9, {4.006285420170971*^9, 4.006285425327546*^9}},
+ CellLabel->"In[4]:=",ExpressionUUID->"a62b5113-4da1-43f7-b7e8-5d3bad7b9002"],
+
+Cell[BoxData[
+ RowBox[{"\n", 
+  RowBox[{"(*", 
+   RowBox[{"Coupled", " ", "Boussinesq", " ", "PDE", " ", "system"}], "*)"}], 
+  "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{"eqns", "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{
+       RowBox[{
+        RowBox[{"D", "[", 
+         RowBox[{
+          RowBox[{"u", "[", 
+           RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", "t"}], "]"}], "+", 
+        RowBox[{
+         RowBox[{"u", "[", 
+          RowBox[{"x", ",", "y", ",", "t"}], "]"}], " ", 
+         RowBox[{"D", "[", 
+          RowBox[{
+           RowBox[{"u", "[", 
+            RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", "x"}], "]"}]}], "+", 
+        RowBox[{
+         RowBox[{"v", "[", 
+          RowBox[{"x", ",", "y", ",", "t"}], "]"}], " ", 
+         RowBox[{"D", "[", 
+          RowBox[{
+           RowBox[{"u", "[", 
+            RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", "y"}], "]"}]}]}], "==", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          RowBox[{"-", "1"}], "/", "\[Rho]0"}], " ", 
+         RowBox[{"D", "[", 
+          RowBox[{
+           RowBox[{"p", "[", 
+            RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", "x"}], "]"}]}], "+", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"\[Mu]", "/", "\[Rho]0"}], ")"}], " ", 
+         RowBox[{"Laplacian", "[", 
+          RowBox[{
+           RowBox[{"u", "[", 
+            RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"x", ",", "y"}], "}"}]}], "]"}]}]}]}], ",", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"D", "[", 
+         RowBox[{
+          RowBox[{"v", "[", 
+           RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", "t"}], "]"}], "+", 
+        RowBox[{
+         RowBox[{"u", "[", 
+          RowBox[{"x", ",", "y", ",", "t"}], "]"}], " ", 
+         RowBox[{"D", "[", 
+          RowBox[{
+           RowBox[{"v", "[", 
+            RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", "x"}], "]"}]}], "+", 
+        RowBox[{
+         RowBox[{"v", "[", 
+          RowBox[{"x", ",", "y", ",", "t"}], "]"}], " ", 
+         RowBox[{"D", "[", 
+          RowBox[{
+           RowBox[{"v", "[", 
+            RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", "y"}], "]"}]}]}], "==", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          RowBox[{"-", "1"}], "/", "\[Rho]0"}], " ", 
+         RowBox[{"D", "[", 
+          RowBox[{
+           RowBox[{"p", "[", 
+            RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", "y"}], "]"}]}], "+", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"\[Mu]", "/", "\[Rho]0"}], ")"}], " ", 
+         RowBox[{"Laplacian", "[", 
+          RowBox[{
+           RowBox[{"v", "[", 
+            RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"x", ",", "y"}], "}"}]}], "]"}]}], "+", 
+        RowBox[{"g", " ", "\[Beta]", " ", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"T", "[", 
+            RowBox[{"x", ",", "y", ",", "t"}], "]"}], "-", "TRef"}], 
+          ")"}]}]}]}], ",", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"D", "[", 
+         RowBox[{
+          RowBox[{"u", "[", 
+           RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", "x"}], "]"}], "+", 
+        RowBox[{"D", "[", 
+         RowBox[{
+          RowBox[{"v", "[", 
+           RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", "y"}], "]"}]}], "==",
+        "0"}], ",", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"D", "[", 
+         RowBox[{
+          RowBox[{"T", "[", 
+           RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", "t"}], "]"}], "+", 
+        RowBox[{
+         RowBox[{"u", "[", 
+          RowBox[{"x", ",", "y", ",", "t"}], "]"}], " ", 
+         RowBox[{"D", "[", 
+          RowBox[{
+           RowBox[{"T", "[", 
+            RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", "x"}], "]"}]}], "+", 
+        RowBox[{
+         RowBox[{"v", "[", 
+          RowBox[{"x", ",", "y", ",", "t"}], "]"}], " ", 
+         RowBox[{"D", "[", 
+          RowBox[{
+           RowBox[{"T", "[", 
+            RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", "y"}], "]"}]}]}], "==", 
+       RowBox[{"\[Alpha]", " ", 
+        RowBox[{"Laplacian", "[", 
+         RowBox[{
+          RowBox[{"T", "[", 
+           RowBox[{"x", ",", "y", ",", "t"}], "]"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"x", ",", "y"}], "}"}]}], "]"}]}]}]}], "}"}]}], 
+   ";"}]}]], "Input",
+ CellChangeTimes->{{4.006285342070445*^9, 4.006285342070518*^9}, 
+   4.006285376383355*^9, {4.006285420170971*^9, 4.006285429665469*^9}},
+ CellLabel->"In[11]:=",ExpressionUUID->"0ce1ba62-5e55-44ae-b745-b4e51be20e0e"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"bcs", "=", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"DirichletCondition", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"u", "[", 
+             RowBox[{"x", ",", "y", ",", "t"}], "]"}], "==", "0"}], ",", 
+           RowBox[{
+            RowBox[{"v", "[", 
+             RowBox[{"x", ",", "y", ",", "t"}], "]"}], "==", "0"}]}], "}"}], ",",
+          "True"}], "]"}], ",", 
+       RowBox[{"DirichletCondition", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"p", "[", 
+           RowBox[{"x", ",", "y", ",", "t"}], "]"}], "==", "0"}], ",", 
+         RowBox[{
+          RowBox[{"x", "==", "0"}], "&&", 
+          RowBox[{"y", "==", "0"}]}]}], "]"}], ",", 
+       RowBox[{"DirichletCondition", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"T", "[", 
+           RowBox[{"x", ",", "y", ",", "t"}], "]"}], "==", "1.0"}], ",", 
+         RowBox[{"x", "==", "0"}]}], "]"}], ",", 
+       RowBox[{"DirichletCondition", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"T", "[", 
+           RowBox[{"x", ",", "y", ",", "t"}], "]"}], "==", "0.0"}], ",", 
+         RowBox[{"x", "==", "1"}]}], "]"}], ",", 
+       RowBox[{"(*", 
+        RowBox[{"Initial", " ", "conditions"}], "*)"}], 
+       RowBox[{
+        RowBox[{"u", "[", 
+         RowBox[{"x", ",", "y", ",", "0"}], "]"}], "==", "0"}], ",", 
+       RowBox[{
+        RowBox[{"v", "[", 
+         RowBox[{"x", ",", "y", ",", "0"}], "]"}], "==", "0"}], ",", 
+       RowBox[{
+        RowBox[{"p", "[", 
+         RowBox[{"x", ",", "y", ",", "0"}], "]"}], "==", "0"}], ",", 
+       RowBox[{
+        RowBox[{"T", "[", 
+         RowBox[{"x", ",", "y", ",", "0"}], "]"}], "==", "0"}]}], "}"}]}], 
+    ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"uSol", ",", "vSol", ",", "pSol", ",", "TSol"}], "}"}], "=", 
+     RowBox[{"NDSolveValue", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"eqns", ",", "bcs"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"u", ",", "v", ",", "p", ",", "T"}], "}"}], ",", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"x", ",", "y"}], "}"}], "\[Element]", "mesh"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"t", ",", "0", ",", "tEnd"}], "}"}]}], "]"}]}], 
+    ";"}]}]}]], "Input",
+ CellChangeTimes->{{4.006285342070445*^9, 4.006285342070518*^9}, 
+   4.006285376383355*^9, {4.006285420170971*^9, 4.006285436780732*^9}, 
+   4.006285480049041*^9},
+ CellLabel->"In[12]:=",ExpressionUUID->"1d9205ff-357b-45e1-905c-afeb0bc87566"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "LinearSolve", "sing", 
+   "\"Matrix \
+\\!\\(\\*TagBox[TemplateBox[List[RowBox[List[StyleBox[TagBox[\\\"SparseArray\\\
+\", \\\"SummaryHead\\\"], \\\"NonInterpretableSummary\\\"], \
+StyleBox[\\\"[\\\", \\\"NonInterpretableSummary\\\"], \
+DynamicModuleBox[List[Set[Typeset`open$$, False], Set[Typeset`embedState$$, \
+\\\"Ready\\\"]], \
+TemplateBox[List[TemplateBox[List[PaneSelectorBox[List[Rule[False, \
+GridBox[List[List[PaneBox[ButtonBox[DynamicBox[FEPrivate`FrontEndResource[\\\"\
+FEBitmaps\\\", \\\"SummaryBoxOpener\\\"]], RuleDelayed[ButtonFunction, \
+Set[Typeset`open$$, True]], Rule[Appearance, None], Rule[BaseStyle, List[]], \
+Rule[Evaluator, Automatic], Rule[Method, \\\"Preemptive\\\"]], \
+Rule[Alignment, List[Center, Center]], Rule[ImageSize, \
+Dynamic[List[Automatic, Times[3.5`, \
+Times[CurrentValue[\\\"FontCapHeight\\\"], \
+Power[AbsoluteCurrentValue[Magnification], -1]]]]]]], \
+GraphicsBox[RasterBox[SparseArray[Automatic, List[10, 10], 0.93`, List[1, \
+List[List[0, 1, 1, 4, 4, 5, 6, 6, 8, 10, 13], List[List[4], List[6], List[7], \
+List[10], List[5], List[9], List[3], List[8], List[5], List[7], List[2], \
+List[3], List[7]]], List[0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, \
+0.`, 0.`, 0.`]]], List[List[0, 0], List[10, 10]], List[0, 1]], Rule[Frame, \
+False], Rule[Axes, False], Rule[AspectRatio, 1], Rule[ImageSize, \
+Dynamic[List[Automatic, Times[3.5`, \
+Times[CurrentValue[\\\"FontCapHeight\\\"], \
+Power[AbsoluteCurrentValue[Magnification], -1]]]]]], Rule[Frame, True], \
+Rule[FrameTicks, None], Rule[FrameStyle, Directive[Opacity[0.5`], \
+Thickness[Tiny], RGBColor[0.368417`, 0.506779`, 0.709798`]]], \
+Rule[FrameLabel, List[None, None]], Rule[FrameTicks, List[List[None, None], \
+List[None, None]]]], \
+GridBox[List[List[RowBox[List[TagBox[\\\"\\\\\\\"Specified elements: \\\\\\\"\
+\\\", \\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", TagBox[\\\
+\"71363\\\", \\\"SummaryItem\\\"]]]], \
+List[RowBox[List[TagBox[\\\"\\\\\\\"Dimensions: \\\\\\\"\\\", \
+\\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", \
+TagBox[RowBox[List[\\\"{\\\", RowBox[List[\\\"6720\\\", \\\",\\\", \\\"6720\\\
+\"]], \\\"}\\\"]], \\\"SummaryItem\\\"]]]]], Rule[GridBoxAlignment, \
+List[Rule[\\\"Columns\\\", List[List[Left]]], Rule[\\\"Rows\\\", \
+List[List[Automatic]]]]], Rule[AutoDelete, False], Rule[GridBoxItemSize, \
+List[Rule[\\\"Columns\\\", List[List[Automatic]]], Rule[\\\"Rows\\\", \
+List[List[Automatic]]]]], Rule[GridBoxSpacings, List[Rule[\\\"Columns\\\", \
+List[List[2]]], Rule[\\\"Rows\\\", List[List[Automatic]]]]], Rule[BaseStyle, \
+List[Rule[ShowStringCharacters, False], Rule[NumberMarks, False], \
+Rule[PrintPrecision, 3], Rule[ShowSyntaxStyles, False]]]]]], \
+Rule[GridBoxAlignment, List[Rule[\\\"Columns\\\", List[List[Left]]], \
+Rule[\\\"Rows\\\", List[List[Top]]]]], Rule[AutoDelete, False], \
+Rule[GridBoxItemSize, List[Rule[\\\"Columns\\\", List[List[Automatic]]], \
+Rule[\\\"Rows\\\", List[List[Automatic]]]]], Rule[BaselinePosition, List[1, \
+1]]]], Rule[True, \
+GridBox[List[List[PaneBox[ButtonBox[DynamicBox[FEPrivate`FrontEndResource[\\\"\
+FEBitmaps\\\", \\\"SummaryBoxCloser\\\"]], RuleDelayed[ButtonFunction, \
+Set[Typeset`open$$, False]], Rule[Appearance, None], Rule[BaseStyle, List[]], \
+Rule[Evaluator, Automatic], Rule[Method, \\\"Preemptive\\\"]], \
+Rule[Alignment, List[Center, Center]], Rule[ImageSize, \
+Dynamic[List[Automatic, Times[3.5`, \
+Times[CurrentValue[\\\"FontCapHeight\\\"], \
+Power[AbsoluteCurrentValue[Magnification], -1]]]]]]], \
+GraphicsBox[RasterBox[SparseArray[Automatic, List[10, 10], 0.93`, List[1, \
+List[List[0, 1, 1, 4, 4, 5, 6, 6, 8, 10, 13], List[List[4], List[6], List[7], \
+List[10], List[5], List[9], List[3], List[8], List[5], List[7], List[2], \
+List[3], List[7]]], List[0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, \
+0.`, 0.`, 0.`]]], List[List[0, 0], List[10, 10]], List[0, 1]], Rule[Frame, \
+False], Rule[Axes, False], Rule[AspectRatio, 1], Rule[ImageSize, \
+Dynamic[List[Automatic, Times[3.5`, \
+Times[CurrentValue[\\\"FontCapHeight\\\"], \
+Power[AbsoluteCurrentValue[Magnification], -1]]]]]], Rule[Frame, True], \
+Rule[FrameTicks, None], Rule[FrameStyle, Directive[Opacity[0.5`], \
+Thickness[Tiny], RGBColor[0.368417`, 0.506779`, 0.709798`]]], \
+Rule[FrameLabel, List[None, None]], Rule[FrameTicks, List[List[None, None], \
+List[None, None]]]], \
+GridBox[List[List[RowBox[List[TagBox[\\\"\\\\\\\"Specified elements: \\\\\\\"\
+\\\", \\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", TagBox[\\\
+\"71363\\\", \\\"SummaryItem\\\"]]]], \
+List[RowBox[List[TagBox[\\\"\\\\\\\"Dimensions: \\\\\\\"\\\", \
+\\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", \
+TagBox[RowBox[List[\\\"{\\\", RowBox[List[\\\"6720\\\", \\\",\\\", \\\"6720\\\
+\"]], \\\"}\\\"]], \\\"SummaryItem\\\"]]]], \
+List[RowBox[List[TagBox[\\\"\\\\\\\"Default: \\\\\\\"\\\", \
+\\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", \
+TagBox[\\\"0.`\\\", \\\"SummaryItem\\\"]]]], List[RowBox[List[TagBox[\\\"\\\\\
+\\\"Density: \\\\\\\"\\\", \\\"SummaryItemAnnotation\\\"], \
+\\\"\\\\[InvisibleSpace]\\\", TagBox[\\\"0.001580281852324263`\\\", \
+\\\"SummaryItem\\\"]]]], \
+List[RowBox[List[TagBox[\\\"\\\\\\\"Elements:\\\\\\\"\\\", \
+\\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", TagBox[\\\"\\\\\
+\\\"\\\\\\\"\\\", \\\"SummaryItem\\\"]]]], \
+List[TagBox[TagBox[GridBox[List[List[RowBox[List[RowBox[List[\\\"{\\\", \
+RowBox[List[\\\"1\\\", \\\",\\\", \\\"1\\\"]], \\\"}\\\"]], \
+\\\"\\\\[Rule]\\\", StyleBox[PaneBox[\\\"10001.`\\\", Rule[ContentPadding, \
+False], Rule[FrameMargins, 0], Rule[StripOnInput, True], \
+Rule[BaselinePosition, Baseline], Rule[ImageSize, List[List[1, 300], \
+Automatic]]], Rule[LineBreakWithin, False]]]]], List[RowBox[List[RowBox[List[\
+\\\"{\\\", RowBox[List[\\\"2\\\", \\\",\\\", \\\"2\\\"]], \\\"}\\\"]], \\\"\\\
+\\[Rule]\\\", StyleBox[PaneBox[\\\"10001.`\\\", Rule[ContentPadding, False], \
+Rule[FrameMargins, 0], Rule[StripOnInput, True], Rule[BaselinePosition, \
+Baseline], Rule[ImageSize, List[List[1, 300], Automatic]]], \
+Rule[LineBreakWithin, False]]]]], List[RowBox[List[RowBox[List[\\\"{\\\", \
+RowBox[List[\\\"3\\\", \\\",\\\", \\\"3\\\"]], \\\"}\\\"]], \
+\\\"\\\\[Rule]\\\", StyleBox[PaneBox[\\\"10001.`\\\", Rule[ContentPadding, \
+False], Rule[FrameMargins, 0], Rule[StripOnInput, True], \
+Rule[BaselinePosition, Baseline], Rule[ImageSize, List[List[1, 300], \
+Automatic]]], Rule[LineBreakWithin, False]]]]], List[RowBox[List[RowBox[List[\
+\\\"{\\\", RowBox[List[\\\"4\\\", \\\",\\\", \\\"4\\\"]], \\\"}\\\"]], \\\"\\\
+\\[Rule]\\\", StyleBox[PaneBox[\\\"10001.`\\\", Rule[ContentPadding, False], \
+Rule[FrameMargins, 0], Rule[StripOnInput, True], Rule[BaselinePosition, \
+Baseline], Rule[ImageSize, List[List[1, 300], Automatic]]], \
+Rule[LineBreakWithin, False]]]]], \
+List[ItemBox[\\\"\\\\\\\"\\\\[VerticalEllipsis]\\\\\\\"\\\", Rule[Alignment, \
+Center], Rule[StripOnInput, False]]]], Rule[GridBoxAlignment, \
+List[Rule[\\\"Columns\\\", List[List[Left]]]]], Rule[DefaultBaseStyle, \
+\\\"Column\\\"], Rule[GridBoxItemSize, List[Rule[\\\"Columns\\\", \
+List[List[Automatic]]], Rule[\\\"Rows\\\", List[List[Automatic]]]]]], \
+\\\"Column\\\"], \\\"SummaryItem\\\"]]], Rule[GridBoxAlignment, \
+List[Rule[\\\"Columns\\\", List[List[Left]]], Rule[\\\"Rows\\\", \
+List[List[Automatic]]]]], Rule[AutoDelete, False], Rule[GridBoxItemSize, \
+List[Rule[\\\"Columns\\\", List[List[Automatic]]], Rule[\\\"Rows\\\", \
+List[List[Automatic]]]]], Rule[GridBoxSpacings, List[Rule[\\\"Columns\\\", \
+List[List[2]]], Rule[\\\"Rows\\\", List[List[Automatic]]]]], Rule[BaseStyle, \
+List[Rule[ShowStringCharacters, False], Rule[NumberMarks, False], \
+Rule[PrintPrecision, 3], Rule[ShowSyntaxStyles, False]]]]]], \
+Rule[GridBoxAlignment, List[Rule[\\\"Columns\\\", List[List[Left]]], \
+Rule[\\\"Rows\\\", List[List[Top]]]]], Rule[AutoDelete, False], \
+Rule[GridBoxItemSize, List[Rule[\\\"Columns\\\", List[List[Automatic]]], \
+Rule[\\\"Rows\\\", List[List[Automatic]]]]], Rule[BaselinePosition, List[1, \
+1]]]]], Dynamic[Typeset`open$$], Rule[ImageSize, Automatic]]], \
+\\\"SummaryPanel\\\"], \
+ButtonBox[DynamicBox[ToBoxes[If[Or[Less[$VersionNumber, 11.2`], \
+UnsameQ[CurrentValue[\\\"RunningEvaluator\\\"], \\\"Local\\\"]], \
+Style[\\\"This object cannot be used as input.\\\", \\\"SummaryEmbed\\\"], \
+BoxForm`EmbedSummaryLabel[SparseArray, 1197696, \
+Dynamic[Typeset`embedState$$], Automatic]], StandardForm]], \
+RuleDelayed[ButtonFunction, \
+BoxForm`EmbedSummaryInterpretation[\\\"Choose\\\", SparseArray, 1197696, \
+10219199458342343949814996341336802340648943408205197745376, EvaluationBox[], \
+Dynamic[Typeset`embedState$$], StandardForm, \
+ElisionsDump`embedSummaryBoxes]], Rule[DefaultBaseStyle, \
+\\\"SummaryEmbedButton\\\"], Rule[ImageSize, Inherited], Rule[BaseStyle, \
+List[\\\"DialogStyle\\\"]], Rule[Enabled, \
+Dynamic[And[GreaterEqual[$VersionNumber, 11.2`], \
+SameQ[CurrentValue[\\\"RunningEvaluator\\\"], \\\"Local\\\"], \
+SameQ[Typeset`embedState$$, \\\"Ready\\\"]]]], Rule[Appearance, Inherited], \
+Rule[Method, Inherited], Rule[Evaluator, Automatic]]], \\\"SummaryEmbedGrid\\\
+\"], RuleDelayed[DynamicModuleValues, List[]]], StyleBox[\\\"]\\\", \
+\\\"NonInterpretableSummary\\\"]]]], \\\"CopyTag\\\", Rule[DisplayFunction, \
+Function[Slot[1]]], Rule[InterpretationFunction, \
+Function[\\\"SparseArray[<71363>, {6720, 6720}]\\\"]]], False, \
+Rule[Selectable, False], Rule[Editable, False], Rule[SelectWithContents, \
+True], Rule[BoxID, \
+10219199458342343949814996341336802340648943408205197745376]]\\) is singular.\
+\"", 2, 13, 1, 30031528083019014337, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.006285502319132*^9},
+ CellLabel->
+  "During evaluation of \
+In[12]:=",ExpressionUUID->"52775f9b-656f-4424-bc2b-9c7146dae18b"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "LinearSolve", "sing", 
+   "\"Matrix \
+\\!\\(\\*TagBox[TemplateBox[List[RowBox[List[StyleBox[TagBox[\\\"SparseArray\\\
+\", \\\"SummaryHead\\\"], \\\"NonInterpretableSummary\\\"], \
+StyleBox[\\\"[\\\", \\\"NonInterpretableSummary\\\"], \
+DynamicModuleBox[List[Set[Typeset`open$$, False], Set[Typeset`embedState$$, \
+\\\"Ready\\\"]], \
+TemplateBox[List[TemplateBox[List[PaneSelectorBox[List[Rule[False, \
+GridBox[List[List[PaneBox[ButtonBox[DynamicBox[FEPrivate`FrontEndResource[\\\"\
+FEBitmaps\\\", \\\"SummaryBoxOpener\\\"]], RuleDelayed[ButtonFunction, \
+Set[Typeset`open$$, True]], Rule[Appearance, None], Rule[BaseStyle, List[]], \
+Rule[Evaluator, Automatic], Rule[Method, \\\"Preemptive\\\"]], \
+Rule[Alignment, List[Center, Center]], Rule[ImageSize, \
+Dynamic[List[Automatic, Times[3.5`, \
+Times[CurrentValue[\\\"FontCapHeight\\\"], \
+Power[AbsoluteCurrentValue[Magnification], -1]]]]]]], \
+GraphicsBox[RasterBox[SparseArray[Automatic, List[10, 10], 0.93`, List[1, \
+List[List[0, 1, 1, 4, 4, 5, 6, 6, 8, 10, 13], List[List[4], List[6], List[7], \
+List[10], List[5], List[9], List[3], List[8], List[5], List[7], List[2], \
+List[3], List[7]]], List[0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, \
+0.`, 0.`, 0.`]]], List[List[0, 0], List[10, 10]], List[0, 1]], Rule[Frame, \
+False], Rule[Axes, False], Rule[AspectRatio, 1], Rule[ImageSize, \
+Dynamic[List[Automatic, Times[3.5`, \
+Times[CurrentValue[\\\"FontCapHeight\\\"], \
+Power[AbsoluteCurrentValue[Magnification], -1]]]]]], Rule[Frame, True], \
+Rule[FrameTicks, None], Rule[FrameStyle, Directive[Opacity[0.5`], \
+Thickness[Tiny], RGBColor[0.368417`, 0.506779`, 0.709798`]]], \
+Rule[FrameLabel, List[None, None]], Rule[FrameTicks, List[List[None, None], \
+List[None, None]]]], \
+GridBox[List[List[RowBox[List[TagBox[\\\"\\\\\\\"Specified elements: \\\\\\\"\
+\\\", \\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", TagBox[\\\
+\"71363\\\", \\\"SummaryItem\\\"]]]], \
+List[RowBox[List[TagBox[\\\"\\\\\\\"Dimensions: \\\\\\\"\\\", \
+\\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", \
+TagBox[RowBox[List[\\\"{\\\", RowBox[List[\\\"6720\\\", \\\",\\\", \\\"6720\\\
+\"]], \\\"}\\\"]], \\\"SummaryItem\\\"]]]]], Rule[GridBoxAlignment, \
+List[Rule[\\\"Columns\\\", List[List[Left]]], Rule[\\\"Rows\\\", \
+List[List[Automatic]]]]], Rule[AutoDelete, False], Rule[GridBoxItemSize, \
+List[Rule[\\\"Columns\\\", List[List[Automatic]]], Rule[\\\"Rows\\\", \
+List[List[Automatic]]]]], Rule[GridBoxSpacings, List[Rule[\\\"Columns\\\", \
+List[List[2]]], Rule[\\\"Rows\\\", List[List[Automatic]]]]], Rule[BaseStyle, \
+List[Rule[ShowStringCharacters, False], Rule[NumberMarks, False], \
+Rule[PrintPrecision, 3], Rule[ShowSyntaxStyles, False]]]]]], \
+Rule[GridBoxAlignment, List[Rule[\\\"Columns\\\", List[List[Left]]], \
+Rule[\\\"Rows\\\", List[List[Top]]]]], Rule[AutoDelete, False], \
+Rule[GridBoxItemSize, List[Rule[\\\"Columns\\\", List[List[Automatic]]], \
+Rule[\\\"Rows\\\", List[List[Automatic]]]]], Rule[BaselinePosition, List[1, \
+1]]]], Rule[True, \
+GridBox[List[List[PaneBox[ButtonBox[DynamicBox[FEPrivate`FrontEndResource[\\\"\
+FEBitmaps\\\", \\\"SummaryBoxCloser\\\"]], RuleDelayed[ButtonFunction, \
+Set[Typeset`open$$, False]], Rule[Appearance, None], Rule[BaseStyle, List[]], \
+Rule[Evaluator, Automatic], Rule[Method, \\\"Preemptive\\\"]], \
+Rule[Alignment, List[Center, Center]], Rule[ImageSize, \
+Dynamic[List[Automatic, Times[3.5`, \
+Times[CurrentValue[\\\"FontCapHeight\\\"], \
+Power[AbsoluteCurrentValue[Magnification], -1]]]]]]], \
+GraphicsBox[RasterBox[SparseArray[Automatic, List[10, 10], 0.93`, List[1, \
+List[List[0, 1, 1, 4, 4, 5, 6, 6, 8, 10, 13], List[List[4], List[6], List[7], \
+List[10], List[5], List[9], List[3], List[8], List[5], List[7], List[2], \
+List[3], List[7]]], List[0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, \
+0.`, 0.`, 0.`]]], List[List[0, 0], List[10, 10]], List[0, 1]], Rule[Frame, \
+False], Rule[Axes, False], Rule[AspectRatio, 1], Rule[ImageSize, \
+Dynamic[List[Automatic, Times[3.5`, \
+Times[CurrentValue[\\\"FontCapHeight\\\"], \
+Power[AbsoluteCurrentValue[Magnification], -1]]]]]], Rule[Frame, True], \
+Rule[FrameTicks, None], Rule[FrameStyle, Directive[Opacity[0.5`], \
+Thickness[Tiny], RGBColor[0.368417`, 0.506779`, 0.709798`]]], \
+Rule[FrameLabel, List[None, None]], Rule[FrameTicks, List[List[None, None], \
+List[None, None]]]], \
+GridBox[List[List[RowBox[List[TagBox[\\\"\\\\\\\"Specified elements: \\\\\\\"\
+\\\", \\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", TagBox[\\\
+\"71363\\\", \\\"SummaryItem\\\"]]]], \
+List[RowBox[List[TagBox[\\\"\\\\\\\"Dimensions: \\\\\\\"\\\", \
+\\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", \
+TagBox[RowBox[List[\\\"{\\\", RowBox[List[\\\"6720\\\", \\\",\\\", \\\"6720\\\
+\"]], \\\"}\\\"]], \\\"SummaryItem\\\"]]]], \
+List[RowBox[List[TagBox[\\\"\\\\\\\"Default: \\\\\\\"\\\", \
+\\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", \
+TagBox[\\\"0.`\\\", \\\"SummaryItem\\\"]]]], List[RowBox[List[TagBox[\\\"\\\\\
+\\\"Density: \\\\\\\"\\\", \\\"SummaryItemAnnotation\\\"], \
+\\\"\\\\[InvisibleSpace]\\\", TagBox[\\\"0.001580281852324263`\\\", \
+\\\"SummaryItem\\\"]]]], \
+List[RowBox[List[TagBox[\\\"\\\\\\\"Elements:\\\\\\\"\\\", \
+\\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", TagBox[\\\"\\\\\
+\\\"\\\\\\\"\\\", \\\"SummaryItem\\\"]]]], \
+List[TagBox[TagBox[GridBox[List[List[RowBox[List[RowBox[List[\\\"{\\\", \
+RowBox[List[\\\"1\\\", \\\",\\\", \\\"1\\\"]], \\\"}\\\"]], \
+\\\"\\\\[Rule]\\\", StyleBox[PaneBox[\\\"4584.333333333333`\\\", \
+Rule[ContentPadding, False], Rule[FrameMargins, 0], Rule[StripOnInput, True], \
+Rule[BaselinePosition, Baseline], Rule[ImageSize, List[List[1, 300], \
+Automatic]]], Rule[LineBreakWithin, False]]]]], List[RowBox[List[RowBox[List[\
+\\\"{\\\", RowBox[List[\\\"2\\\", \\\",\\\", \\\"2\\\"]], \\\"}\\\"]], \\\"\\\
+\\[Rule]\\\", StyleBox[PaneBox[\\\"4584.333333333333`\\\", \
+Rule[ContentPadding, False], Rule[FrameMargins, 0], Rule[StripOnInput, True], \
+Rule[BaselinePosition, Baseline], Rule[ImageSize, List[List[1, 300], \
+Automatic]]], Rule[LineBreakWithin, False]]]]], List[RowBox[List[RowBox[List[\
+\\\"{\\\", RowBox[List[\\\"3\\\", \\\",\\\", \\\"3\\\"]], \\\"}\\\"]], \\\"\\\
+\\[Rule]\\\", StyleBox[PaneBox[\\\"4584.333333333333`\\\", \
+Rule[ContentPadding, False], Rule[FrameMargins, 0], Rule[StripOnInput, True], \
+Rule[BaselinePosition, Baseline], Rule[ImageSize, List[List[1, 300], \
+Automatic]]], Rule[LineBreakWithin, False]]]]], List[RowBox[List[RowBox[List[\
+\\\"{\\\", RowBox[List[\\\"4\\\", \\\",\\\", \\\"4\\\"]], \\\"}\\\"]], \\\"\\\
+\\[Rule]\\\", StyleBox[PaneBox[\\\"4584.333333333333`\\\", \
+Rule[ContentPadding, False], Rule[FrameMargins, 0], Rule[StripOnInput, True], \
+Rule[BaselinePosition, Baseline], Rule[ImageSize, List[List[1, 300], \
+Automatic]]], Rule[LineBreakWithin, False]]]]], \
+List[ItemBox[\\\"\\\\\\\"\\\\[VerticalEllipsis]\\\\\\\"\\\", Rule[Alignment, \
+Center], Rule[StripOnInput, False]]]], Rule[GridBoxAlignment, \
+List[Rule[\\\"Columns\\\", List[List[Left]]]]], Rule[DefaultBaseStyle, \
+\\\"Column\\\"], Rule[GridBoxItemSize, List[Rule[\\\"Columns\\\", \
+List[List[Automatic]]], Rule[\\\"Rows\\\", List[List[Automatic]]]]]], \
+\\\"Column\\\"], \\\"SummaryItem\\\"]]], Rule[GridBoxAlignment, \
+List[Rule[\\\"Columns\\\", List[List[Left]]], Rule[\\\"Rows\\\", \
+List[List[Automatic]]]]], Rule[AutoDelete, False], Rule[GridBoxItemSize, \
+List[Rule[\\\"Columns\\\", List[List[Automatic]]], Rule[\\\"Rows\\\", \
+List[List[Automatic]]]]], Rule[GridBoxSpacings, List[Rule[\\\"Columns\\\", \
+List[List[2]]], Rule[\\\"Rows\\\", List[List[Automatic]]]]], Rule[BaseStyle, \
+List[Rule[ShowStringCharacters, False], Rule[NumberMarks, False], \
+Rule[PrintPrecision, 3], Rule[ShowSyntaxStyles, False]]]]]], \
+Rule[GridBoxAlignment, List[Rule[\\\"Columns\\\", List[List[Left]]], \
+Rule[\\\"Rows\\\", List[List[Top]]]]], Rule[AutoDelete, False], \
+Rule[GridBoxItemSize, List[Rule[\\\"Columns\\\", List[List[Automatic]]], \
+Rule[\\\"Rows\\\", List[List[Automatic]]]]], Rule[BaselinePosition, List[1, \
+1]]]]], Dynamic[Typeset`open$$], Rule[ImageSize, Automatic]]], \
+\\\"SummaryPanel\\\"], \
+ButtonBox[DynamicBox[ToBoxes[If[Or[Less[$VersionNumber, 11.2`], \
+UnsameQ[CurrentValue[\\\"RunningEvaluator\\\"], \\\"Local\\\"]], \
+Style[\\\"This object cannot be used as input.\\\", \\\"SummaryEmbed\\\"], \
+BoxForm`EmbedSummaryLabel[SparseArray, 1197696, \
+Dynamic[Typeset`embedState$$], Automatic]], StandardForm]], \
+RuleDelayed[ButtonFunction, \
+BoxForm`EmbedSummaryInterpretation[\\\"Choose\\\", SparseArray, 1197696, \
+10219199458342343949814996341336802340667390152278999662432, EvaluationBox[], \
+Dynamic[Typeset`embedState$$], StandardForm, \
+ElisionsDump`embedSummaryBoxes]], Rule[DefaultBaseStyle, \
+\\\"SummaryEmbedButton\\\"], Rule[ImageSize, Inherited], Rule[BaseStyle, \
+List[\\\"DialogStyle\\\"]], Rule[Enabled, \
+Dynamic[And[GreaterEqual[$VersionNumber, 11.2`], \
+SameQ[CurrentValue[\\\"RunningEvaluator\\\"], \\\"Local\\\"], \
+SameQ[Typeset`embedState$$, \\\"Ready\\\"]]]], Rule[Appearance, Inherited], \
+Rule[Method, Inherited], Rule[Evaluator, Automatic]]], \\\"SummaryEmbedGrid\\\
+\"], RuleDelayed[DynamicModuleValues, List[]]], StyleBox[\\\"]\\\", \
+\\\"NonInterpretableSummary\\\"]]]], \\\"CopyTag\\\", Rule[DisplayFunction, \
+Function[Slot[1]]], Rule[InterpretationFunction, \
+Function[\\\"SparseArray[<71363>, {6720, 6720}]\\\"]]], False, \
+Rule[Selectable, False], Rule[Editable, False], Rule[SelectWithContents, \
+True], Rule[BoxID, \
+10219199458342343949814996341336802340667390152278999662432]]\\) is singular.\
+\"", 2, 13, 2, 30031528083019014337, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.006285502358334*^9},
+ CellLabel->
+  "During evaluation of \
+In[12]:=",ExpressionUUID->"86f6201a-94fc-434b-9518-34585c1c5a11"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "LinearSolve", "sing", 
+   "\"Matrix \
+\\!\\(\\*TagBox[TemplateBox[List[RowBox[List[StyleBox[TagBox[\\\"SparseArray\\\
+\", \\\"SummaryHead\\\"], \\\"NonInterpretableSummary\\\"], \
+StyleBox[\\\"[\\\", \\\"NonInterpretableSummary\\\"], \
+DynamicModuleBox[List[Set[Typeset`open$$, False], Set[Typeset`embedState$$, \
+\\\"Ready\\\"]], \
+TemplateBox[List[TemplateBox[List[PaneSelectorBox[List[Rule[False, \
+GridBox[List[List[PaneBox[ButtonBox[DynamicBox[FEPrivate`FrontEndResource[\\\"\
+FEBitmaps\\\", \\\"SummaryBoxOpener\\\"]], RuleDelayed[ButtonFunction, \
+Set[Typeset`open$$, True]], Rule[Appearance, None], Rule[BaseStyle, List[]], \
+Rule[Evaluator, Automatic], Rule[Method, \\\"Preemptive\\\"]], \
+Rule[Alignment, List[Center, Center]], Rule[ImageSize, \
+Dynamic[List[Automatic, Times[3.5`, \
+Times[CurrentValue[\\\"FontCapHeight\\\"], \
+Power[AbsoluteCurrentValue[Magnification], -1]]]]]]], \
+GraphicsBox[RasterBox[SparseArray[Automatic, List[10, 10], 0.93`, List[1, \
+List[List[0, 1, 1, 4, 4, 5, 6, 6, 8, 10, 13], List[List[4], List[6], List[7], \
+List[10], List[5], List[9], List[3], List[8], List[5], List[7], List[2], \
+List[3], List[7]]], List[0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, \
+0.`, 0.`, 0.`]]], List[List[0, 0], List[10, 10]], List[0, 1]], Rule[Frame, \
+False], Rule[Axes, False], Rule[AspectRatio, 1], Rule[ImageSize, \
+Dynamic[List[Automatic, Times[3.5`, \
+Times[CurrentValue[\\\"FontCapHeight\\\"], \
+Power[AbsoluteCurrentValue[Magnification], -1]]]]]], Rule[Frame, True], \
+Rule[FrameTicks, None], Rule[FrameStyle, Directive[Opacity[0.5`], \
+Thickness[Tiny], RGBColor[0.368417`, 0.506779`, 0.709798`]]], \
+Rule[FrameLabel, List[None, None]], Rule[FrameTicks, List[List[None, None], \
+List[None, None]]]], \
+GridBox[List[List[RowBox[List[TagBox[\\\"\\\\\\\"Specified elements: \\\\\\\"\
+\\\", \\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", TagBox[\\\
+\"71363\\\", \\\"SummaryItem\\\"]]]], \
+List[RowBox[List[TagBox[\\\"\\\\\\\"Dimensions: \\\\\\\"\\\", \
+\\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", \
+TagBox[RowBox[List[\\\"{\\\", RowBox[List[\\\"6720\\\", \\\",\\\", \\\"6720\\\
+\"]], \\\"}\\\"]], \\\"SummaryItem\\\"]]]]], Rule[GridBoxAlignment, \
+List[Rule[\\\"Columns\\\", List[List[Left]]], Rule[\\\"Rows\\\", \
+List[List[Automatic]]]]], Rule[AutoDelete, False], Rule[GridBoxItemSize, \
+List[Rule[\\\"Columns\\\", List[List[Automatic]]], Rule[\\\"Rows\\\", \
+List[List[Automatic]]]]], Rule[GridBoxSpacings, List[Rule[\\\"Columns\\\", \
+List[List[2]]], Rule[\\\"Rows\\\", List[List[Automatic]]]]], Rule[BaseStyle, \
+List[Rule[ShowStringCharacters, False], Rule[NumberMarks, False], \
+Rule[PrintPrecision, 3], Rule[ShowSyntaxStyles, False]]]]]], \
+Rule[GridBoxAlignment, List[Rule[\\\"Columns\\\", List[List[Left]]], \
+Rule[\\\"Rows\\\", List[List[Top]]]]], Rule[AutoDelete, False], \
+Rule[GridBoxItemSize, List[Rule[\\\"Columns\\\", List[List[Automatic]]], \
+Rule[\\\"Rows\\\", List[List[Automatic]]]]], Rule[BaselinePosition, List[1, \
+1]]]], Rule[True, \
+GridBox[List[List[PaneBox[ButtonBox[DynamicBox[FEPrivate`FrontEndResource[\\\"\
+FEBitmaps\\\", \\\"SummaryBoxCloser\\\"]], RuleDelayed[ButtonFunction, \
+Set[Typeset`open$$, False]], Rule[Appearance, None], Rule[BaseStyle, List[]], \
+Rule[Evaluator, Automatic], Rule[Method, \\\"Preemptive\\\"]], \
+Rule[Alignment, List[Center, Center]], Rule[ImageSize, \
+Dynamic[List[Automatic, Times[3.5`, \
+Times[CurrentValue[\\\"FontCapHeight\\\"], \
+Power[AbsoluteCurrentValue[Magnification], -1]]]]]]], \
+GraphicsBox[RasterBox[SparseArray[Automatic, List[10, 10], 0.93`, List[1, \
+List[List[0, 1, 1, 4, 4, 5, 6, 6, 8, 10, 13], List[List[4], List[6], List[7], \
+List[10], List[5], List[9], List[3], List[8], List[5], List[7], List[2], \
+List[3], List[7]]], List[0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, 0.`, \
+0.`, 0.`, 0.`]]], List[List[0, 0], List[10, 10]], List[0, 1]], Rule[Frame, \
+False], Rule[Axes, False], Rule[AspectRatio, 1], Rule[ImageSize, \
+Dynamic[List[Automatic, Times[3.5`, \
+Times[CurrentValue[\\\"FontCapHeight\\\"], \
+Power[AbsoluteCurrentValue[Magnification], -1]]]]]], Rule[Frame, True], \
+Rule[FrameTicks, None], Rule[FrameStyle, Directive[Opacity[0.5`], \
+Thickness[Tiny], RGBColor[0.368417`, 0.506779`, 0.709798`]]], \
+Rule[FrameLabel, List[None, None]], Rule[FrameTicks, List[List[None, None], \
+List[None, None]]]], \
+GridBox[List[List[RowBox[List[TagBox[\\\"\\\\\\\"Specified elements: \\\\\\\"\
+\\\", \\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", TagBox[\\\
+\"71363\\\", \\\"SummaryItem\\\"]]]], \
+List[RowBox[List[TagBox[\\\"\\\\\\\"Dimensions: \\\\\\\"\\\", \
+\\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", \
+TagBox[RowBox[List[\\\"{\\\", RowBox[List[\\\"6720\\\", \\\",\\\", \\\"6720\\\
+\"]], \\\"}\\\"]], \\\"SummaryItem\\\"]]]], \
+List[RowBox[List[TagBox[\\\"\\\\\\\"Default: \\\\\\\"\\\", \
+\\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", \
+TagBox[\\\"0.`\\\", \\\"SummaryItem\\\"]]]], List[RowBox[List[TagBox[\\\"\\\\\
+\\\"Density: \\\\\\\"\\\", \\\"SummaryItemAnnotation\\\"], \
+\\\"\\\\[InvisibleSpace]\\\", TagBox[\\\"0.001580281852324263`\\\", \
+\\\"SummaryItem\\\"]]]], \
+List[RowBox[List[TagBox[\\\"\\\\\\\"Elements:\\\\\\\"\\\", \
+\\\"SummaryItemAnnotation\\\"], \\\"\\\\[InvisibleSpace]\\\", TagBox[\\\"\\\\\
+\\\"\\\\\\\"\\\", \\\"SummaryItem\\\"]]]], \
+List[TagBox[TagBox[GridBox[List[List[RowBox[List[RowBox[List[\\\"{\\\", \
+RowBox[List[\\\"1\\\", \\\",\\\", \\\"1\\\"]], \\\"}\\\"]], \
+\\\"\\\\[Rule]\\\", StyleBox[PaneBox[\\\"1876.`\\\", Rule[ContentPadding, \
+False], Rule[FrameMargins, 0], Rule[StripOnInput, True], \
+Rule[BaselinePosition, Baseline], Rule[ImageSize, List[List[1, 300], \
+Automatic]]], Rule[LineBreakWithin, False]]]]], List[RowBox[List[RowBox[List[\
+\\\"{\\\", RowBox[List[\\\"2\\\", \\\",\\\", \\\"2\\\"]], \\\"}\\\"]], \\\"\\\
+\\[Rule]\\\", StyleBox[PaneBox[\\\"1876.`\\\", Rule[ContentPadding, False], \
+Rule[FrameMargins, 0], Rule[StripOnInput, True], Rule[BaselinePosition, \
+Baseline], Rule[ImageSize, List[List[1, 300], Automatic]]], \
+Rule[LineBreakWithin, False]]]]], List[RowBox[List[RowBox[List[\\\"{\\\", \
+RowBox[List[\\\"3\\\", \\\",\\\", \\\"3\\\"]], \\\"}\\\"]], \
+\\\"\\\\[Rule]\\\", StyleBox[PaneBox[\\\"1876.`\\\", Rule[ContentPadding, \
+False], Rule[FrameMargins, 0], Rule[StripOnInput, True], \
+Rule[BaselinePosition, Baseline], Rule[ImageSize, List[List[1, 300], \
+Automatic]]], Rule[LineBreakWithin, False]]]]], List[RowBox[List[RowBox[List[\
+\\\"{\\\", RowBox[List[\\\"4\\\", \\\",\\\", \\\"4\\\"]], \\\"}\\\"]], \\\"\\\
+\\[Rule]\\\", StyleBox[PaneBox[\\\"1876.`\\\", Rule[ContentPadding, False], \
+Rule[FrameMargins, 0], Rule[StripOnInput, True], Rule[BaselinePosition, \
+Baseline], Rule[ImageSize, List[List[1, 300], Automatic]]], \
+Rule[LineBreakWithin, False]]]]], \
+List[ItemBox[\\\"\\\\\\\"\\\\[VerticalEllipsis]\\\\\\\"\\\", Rule[Alignment, \
+Center], Rule[StripOnInput, False]]]], Rule[GridBoxAlignment, \
+List[Rule[\\\"Columns\\\", List[List[Left]]]]], Rule[DefaultBaseStyle, \
+\\\"Column\\\"], Rule[GridBoxItemSize, List[Rule[\\\"Columns\\\", \
+List[List[Automatic]]], Rule[\\\"Rows\\\", List[List[Automatic]]]]]], \
+\\\"Column\\\"], \\\"SummaryItem\\\"]]], Rule[GridBoxAlignment, \
+List[Rule[\\\"Columns\\\", List[List[Left]]], Rule[\\\"Rows\\\", \
+List[List[Automatic]]]]], Rule[AutoDelete, False], Rule[GridBoxItemSize, \
+List[Rule[\\\"Columns\\\", List[List[Automatic]]], Rule[\\\"Rows\\\", \
+List[List[Automatic]]]]], Rule[GridBoxSpacings, List[Rule[\\\"Columns\\\", \
+List[List[2]]], Rule[\\\"Rows\\\", List[List[Automatic]]]]], Rule[BaseStyle, \
+List[Rule[ShowStringCharacters, False], Rule[NumberMarks, False], \
+Rule[PrintPrecision, 3], Rule[ShowSyntaxStyles, False]]]]]], \
+Rule[GridBoxAlignment, List[Rule[\\\"Columns\\\", List[List[Left]]], \
+Rule[\\\"Rows\\\", List[List[Top]]]]], Rule[AutoDelete, False], \
+Rule[GridBoxItemSize, List[Rule[\\\"Columns\\\", List[List[Automatic]]], \
+Rule[\\\"Rows\\\", List[List[Automatic]]]]], Rule[BaselinePosition, List[1, \
+1]]]]], Dynamic[Typeset`open$$], Rule[ImageSize, Automatic]]], \
+\\\"SummaryPanel\\\"], \
+ButtonBox[DynamicBox[ToBoxes[If[Or[Less[$VersionNumber, 11.2`], \
+UnsameQ[CurrentValue[\\\"RunningEvaluator\\\"], \\\"Local\\\"]], \
+Style[\\\"This object cannot be used as input.\\\", \\\"SummaryEmbed\\\"], \
+BoxForm`EmbedSummaryLabel[SparseArray, 1197696, \
+Dynamic[Typeset`embedState$$], Automatic]], StandardForm]], \
+RuleDelayed[ButtonFunction, \
+BoxForm`EmbedSummaryInterpretation[\\\"Choose\\\", SparseArray, 1197696, \
+10219199458342343949814996341336802340685836896352709177536, EvaluationBox[], \
+Dynamic[Typeset`embedState$$], StandardForm, \
+ElisionsDump`embedSummaryBoxes]], Rule[DefaultBaseStyle, \
+\\\"SummaryEmbedButton\\\"], Rule[ImageSize, Inherited], Rule[BaseStyle, \
+List[\\\"DialogStyle\\\"]], Rule[Enabled, \
+Dynamic[And[GreaterEqual[$VersionNumber, 11.2`], \
+SameQ[CurrentValue[\\\"RunningEvaluator\\\"], \\\"Local\\\"], \
+SameQ[Typeset`embedState$$, \\\"Ready\\\"]]]], Rule[Appearance, Inherited], \
+Rule[Method, Inherited], Rule[Evaluator, Automatic]]], \\\"SummaryEmbedGrid\\\
+\"], RuleDelayed[DynamicModuleValues, List[]]], StyleBox[\\\"]\\\", \
+\\\"NonInterpretableSummary\\\"]]]], \\\"CopyTag\\\", Rule[DisplayFunction, \
+Function[Slot[1]]], Rule[InterpretationFunction, \
+Function[\\\"SparseArray[<71363>, {6720, 6720}]\\\"]]], False, \
+Rule[Selectable, False], Rule[Editable, False], Rule[SelectWithContents, \
+True], Rule[BoxID, \
+10219199458342343949814996341336802340685836896352709177536]]\\) is singular.\
+\"", 2, 13, 3, 30031528083019014337, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.00628550238875*^9},
+ CellLabel->
+  "During evaluation of \
+In[12]:=",ExpressionUUID->"6d520afb-cc78-496c-b173-64e4368f3f5e"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "General", "stop", 
+   "\"Further output of \\!\\(\\*StyleBox[RowBox[{\\\"LinearSolve\\\", \\\"::\
+\\\", \\\"sing\\\"}], \\\"MessageName\\\"]\\) will be suppressed during this \
+calculation.\"", 2, 13, 4, 30031528083019014337, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.006285502401401*^9},
+ CellLabel->
+  "During evaluation of \
+In[12]:=",ExpressionUUID->"e3701b8c-7603-4316-a2e3-186da6600e62"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "NDSolveValue", "ndcf", 
+   "\"Repeated convergence test failure at \\!\\(\\*RowBox[{\\\"t\\\"}]\\) == \
+\\!\\(\\*RowBox[{\\\"0.5689338343298856`\\\"}]\\); unable to continue.\"", 2, 
+   13, 5, 30031528083019014337, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.00628550288969*^9},
+ CellLabel->
+  "During evaluation of \
+In[12]:=",ExpressionUUID->"bbaa4001-71e3-4347-8776-f2a998e286ae"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"\n", 
+  RowBox[{"(*", 
+   RowBox[{
+    RowBox[{
+    "Visualize", " ", "temperature", " ", "and", " ", "velocity", " ", "at", " ",
+      "t"}], "=", "tEnd"}], "*)"}], "\[IndentingNewLine]", 
+  RowBox[{"Show", "[", 
+   RowBox[{
+    RowBox[{"ContourPlot", "[", 
+     RowBox[{
+      RowBox[{"TSol", "[", 
+       RowBox[{"x", ",", "y", ",", "tEnd"}], "]"}], ",", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"x", ",", "y"}], "}"}], "\[Element]", "mesh"}], ",", 
+      RowBox[{"Contours", "->", "20"}], ",", 
+      RowBox[{"ColorFunction", "->", "\"\<TemperatureMap\>\""}], ",", 
+      RowBox[{"PlotLegends", "->", "Automatic"}]}], "]"}], ",", 
+    RowBox[{"VectorPlot", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"uSol", "[", 
+         RowBox[{"x", ",", "y", ",", "tEnd"}], "]"}], ",", 
+        RowBox[{"vSol", "[", 
+         RowBox[{"x", ",", "y", ",", "tEnd"}], "]"}]}], "}"}], ",", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"x", ",", "y"}], "}"}], "\[Element]", "mesh"}], ",", 
+      RowBox[{"VectorColor", "->", "White"}]}], "]"}]}], "]"}]}]], "Input",
+ CellChangeTimes->{{4.006285342070445*^9, 4.006285342070518*^9}, 
+   4.006285376383355*^9, {4.006285420170971*^9, 4.006285457324399*^9}},
+ CellLabel->"In[14]:=",ExpressionUUID->"a6935e48-a8a0-47ce-a669-a50784d01aac"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "InterpolatingFunction", "dmval", 
+   "\"Input value \\!\\(\\*RowBox[{\\\"{\\\", \\\"5.`\\\", \\\"}\\\"}]\\) \
+lies outside the range of data in the interpolating function. Extrapolation \
+will be used.\"", 2, 14, 6, 30031528083019014337, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.0062855174234867`*^9},
+ CellLabel->
+  "During evaluation of \
+In[14]:=",ExpressionUUID->"7d103b70-bd23-4fb9-a103-c28ee092e7f8"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "InterpolatingFunction", "dmval", 
+   "\"Input value \\!\\(\\*RowBox[{\\\"{\\\", \\\"5.`\\\", \\\"}\\\"}]\\) \
+lies outside the range of data in the interpolating function. Extrapolation \
+will be used.\"", 2, 14, 7, 30031528083019014337, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.006285517425576*^9},
+ CellLabel->
+  "During evaluation of \
+In[14]:=",ExpressionUUID->"6112be52-b80a-418e-bc7f-161ee12f985b"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "InterpolatingFunction", "dmval", 
+   "\"Input value \\!\\(\\*RowBox[{\\\"{\\\", \\\"5.`\\\", \\\"}\\\"}]\\) \
+lies outside the range of data in the interpolating function. Extrapolation \
+will be used.\"", 2, 14, 8, 30031528083019014337, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.0062855174266376`*^9},
+ CellLabel->
+  "During evaluation of \
+In[14]:=",ExpressionUUID->"ba2840cf-133e-456b-8c19-8ad120b4fd8f"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "General", "stop", 
+   "\"Further output of \\!\\(\\*StyleBox[RowBox[{\\\"InterpolatingFunction\\\
+\", \\\"::\\\", \\\"dmval\\\"}], \\\"MessageName\\\"]\\) will be suppressed \
+during this calculation.\"", 2, 14, 9, 30031528083019014337, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.0062855174274817`*^9},
+ CellLabel->
+  "During evaluation of \
+In[14]:=",ExpressionUUID->"8db8be2c-e8f1-4251-a3a2-54204cd27b52"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "VectorPlot", "optx", 
+   "\"Unknown option \\!\\(\\*RowBox[{\\\"VectorColor\\\", \\\"\[Rule]\\\", \
+TemplateBox[Association[Rule[\\\"color\\\", GrayLevel[1]]], \
+\\\"GrayLevelColorSwatchTemplate\\\"]}]\\) in \\!\\(\\*RowBox[{\\\"VectorPlot\
+\\\", \\\"[\\\", RowBox[{RowBox[{\\\"{\\\", RowBox[{RowBox[{\\\"uSol\\\", \
+\\\"[\\\", RowBox[{\\\"x\\\", \\\",\\\", \\\"y\\\", \\\",\\\", \
+\\\"tEnd\\\"}], \\\"]\\\"}], \\\",\\\", RowBox[{\\\"vSol\\\", \\\"[\\\", \
+RowBox[{\\\"x\\\", \\\",\\\", \\\"y\\\", \\\",\\\", \\\"tEnd\\\"}], \
+\\\"]\\\"}]}], \\\"}\\\"}], \\\",\\\", RowBox[{RowBox[{\\\"{\\\", \
+RowBox[{\\\"x\\\", \\\",\\\", \\\"y\\\"}], \\\"}\\\"}], \\\"\[Element]\\\", \
+\\\"mesh\\\"}], \\\",\\\", RowBox[{\\\"VectorColor\\\", \\\"\[Rule]\\\", \
+\\\"White\\\"}]}], \\\"]\\\"}]\\).\"", 2, 14, 10, 30031528083019014337, 
+   "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.006285517445846*^9},
+ CellLabel->
+  "During evaluation of \
+In[14]:=",ExpressionUUID->"9f8dfc0b-b437-4de1-a710-749a22ada1da"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "Show", "gcomb", 
+   "\"Could not combine the graphics objects in \
+\\!\\(\\*RowBox[{\\\"Show\\\", \\\"[\\\", RowBox[{GraphicsBox[List[List[], \
+List[]], List[Rule[DisplayFunction, Identity], RuleDelayed[PlotInteractivity, \
+True], Rule[DefaultBaseStyle, List[\\\"PlotGraphics\\\", \\\"Graphics\\\"]], \
+Rule[DisplayFunction, Identity], Rule[Ticks, List[Automatic, Automatic]], \
+Rule[AxesOrigin, List[0.`, 0.`]], Rule[FrameTicks, List[List[Automatic, \
+Automatic], List[Automatic, Automatic]]], Rule[GridLines, List[None, None]], \
+Rule[AxesLabel, List[None, None]], Rule[FrameLabel, List[List[None, None], \
+List[None, None]]], RuleDelayed[PlotInteractivity, True], \
+Rule[DefaultBaseStyle, List[\\\"PlotGraphics\\\", \\\"Graphics\\\"]], \
+Rule[DisplayFunction, Identity], RuleDelayed[PlotInteractivity, True], \
+Rule[DefaultBaseStyle, List[\\\"PlotGraphics\\\", \\\"Graphics\\\"]], \
+Rule[AspectRatio, 1], Rule[AxesLabel, List[None, None]], \
+RuleDelayed[DisplayFunction, Identity], Rule[Frame, True], Rule[FrameLabel, \
+List[List[None, None], List[None, None]]], Rule[FrameTicks, \
+List[List[Automatic, Automatic], List[Automatic, Automatic]]], \
+Rule[GridLinesStyle, Directive[GrayLevel[0.5`, 0.4`]]], Rule[Method, \
+List[Rule[\\\"DefaultBoundaryStyle\\\", Automatic], \
+Rule[\\\"DefaultGraphicsInteraction\\\", List[Skeleton[3]]], \
+Rule[\\\"GridLinesInFront\\\", True]]], Rule[PlotRange, List[List[0.`, 1.`], \
+List[0.`, 1.`]]], Rule[PlotRangeClipping, True], Rule[PlotRangePadding, \
+List[List[Scaled[Skeleton[1]], Scaled[Skeleton[1]]], \
+List[Scaled[Skeleton[1]], Scaled[Skeleton[1]]]]], Rule[Ticks, List[Automatic, \
+Automatic]]]], \\\",\\\", RowBox[{\\\"VectorPlot\\\", \\\"[\\\", \
+RowBox[{RowBox[{\\\"{\\\", RowBox[{RowBox[{\\\"uSol\\\", \\\"[\\\", \
+RowBox[{\\\"x\\\", \\\",\\\", \\\"y\\\", \\\",\\\", \\\"tEnd\\\"}], \
+\\\"]\\\"}], \\\",\\\", RowBox[{\\\"vSol\\\", \\\"[\\\", RowBox[{\\\"x\\\", \
+\\\",\\\", \\\"y\\\", \\\",\\\", \\\"tEnd\\\"}], \\\"]\\\"}]}], \\\"}\\\"}], \
+\\\",\\\", RowBox[{RowBox[{\\\"{\\\", RowBox[{\\\"x\\\", \\\",\\\", \
+\\\"y\\\"}], \\\"}\\\"}], \\\"\[Element]\\\", \\\"mesh\\\"}], \\\",\\\", \
+RowBox[{\\\"VectorColor\\\", \\\"\[Rule]\\\", \\\"White\\\"}]}], \
+\\\"]\\\"}]}], \\\"]\\\"}]\\).\"", 2, 14, 11, 30031528083019014337, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.0062855174640417`*^9},
+ CellLabel->
+  "During evaluation of \
+In[14]:=",ExpressionUUID->"29dcadb9-e012-4f7d-be4f-317c81f989da"],
+
+Cell[BoxData[
+ RowBox[{"Show", "[", 
+  RowBox[{
+   GraphicsBox[{{}, {}},
+    AspectRatio->1,
+    AxesLabel->{None, None},
+    AxesOrigin->{0., 0.},
+    DefaultBaseStyle->{"PlotGraphics", "Graphics"},
+    DisplayFunction->Identity,
+    Frame->True,
+    FrameLabel->{{None, None}, {None, None}},
+    FrameTicks->{{Automatic, Automatic}, {Automatic, Automatic}},
+    GridLines->{None, None},
+    GridLinesStyle->Directive[
+      GrayLevel[0.5, 0.4]],
+    Method->{
+     "DefaultBoundaryStyle" -> Automatic, 
+      "DefaultGraphicsInteraction" -> {
+       "Version" -> 1.2, "TrackMousePosition" -> {True, False}, 
+        "Effects" -> {
+         "Highlight" -> {"ratio" -> 2}, "HighlightPoint" -> {"ratio" -> 2}, 
+          "Droplines" -> {
+           "freeformCursorMode" -> True, 
+            "placement" -> {"x" -> "All", "y" -> "None"}}}}, 
+      "GridLinesInFront" -> True},
+    PlotInteractivity:>True,
+    PlotRange->{{0., 1.}, {0., 1.}},
+    PlotRangeClipping->True,
+    PlotRangePadding->{{
+       Scaled[0.02], 
+       Scaled[0.02]}, {
+       Scaled[0.02], 
+       Scaled[0.02]}},
+    Ticks->{Automatic, Automatic}], ",", 
+   RowBox[{"VectorPlot", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"uSol", "[", 
+        RowBox[{"x", ",", "y", ",", "tEnd"}], "]"}], ",", 
+       RowBox[{"vSol", "[", 
+        RowBox[{"x", ",", "y", ",", "tEnd"}], "]"}]}], "}"}], ",", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"x", ",", "y"}], "}"}], "\[Element]", "mesh"}], ",", 
+     RowBox[{"VectorColor", "\[Rule]", "White"}]}], "]"}]}], "]"}]], "Output",\
+
+ CellChangeTimes->{4.006285517470422*^9},
+ CellLabel->"Out[14]=",ExpressionUUID->"9d5fe9c6-ed55-4895-b60c-73b4f3c5ac9a"]
+}, Open  ]]
+},
+WindowSize->{808, 749},
+WindowMargins->{{4, Automatic}, {Automatic, 4}},
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (May 19, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"796821ec-8509-45a1-bd12-a8c2672940c2"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 823, 23, 90, "Input",ExpressionUUID->"f4ffb04a-6fa7-426c-bf71-068e71b2ca6a"],
+Cell[1380, 45, 1102, 31, 192, "Input",ExpressionUUID->"a62b5113-4da1-43f7-b7e8-5d3bad7b9002"],
+Cell[2485, 78, 4608, 130, 192, "Input",ExpressionUUID->"0ce1ba62-5e55-44ae-b745-b4e51be20e0e"],
+Cell[CellGroupData[{
+Cell[7118, 212, 2629, 72, 151, "Input",ExpressionUUID->"1d9205ff-357b-45e1-905c-afeb0bc87566"],
+Cell[9750, 286, 9852, 156, 67, "Message",ExpressionUUID->"52775f9b-656f-4424-bc2b-9c7146dae18b"],
+Cell[19605, 444, 9896, 156, 67, "Message",ExpressionUUID->"86f6201a-94fc-434b-9518-34585c1c5a11"],
+Cell[29504, 602, 9847, 156, 67, "Message",ExpressionUUID->"6d520afb-cc78-496c-b173-64e4368f3f5e"],
+Cell[39354, 760, 468, 11, 26, "Message",ExpressionUUID->"e3701b8c-7603-4316-a2e3-186da6600e62"],
+Cell[39825, 773, 456, 11, 26, "Message",ExpressionUUID->"bbaa4001-71e3-4347-8776-f2a998e286ae"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[40318, 789, 1340, 33, 111, "Input",ExpressionUUID->"a6935e48-a8a0-47ce-a669-a50784d01aac"],
+Cell[41661, 824, 482, 11, 26, "Message",ExpressionUUID->"7d103b70-bd23-4fb9-a103-c28ee092e7f8"],
+Cell[42146, 837, 480, 11, 26, "Message",ExpressionUUID->"6112be52-b80a-418e-bc7f-161ee12f985b"],
+Cell[42629, 850, 482, 11, 26, "Message",ExpressionUUID->"ba2840cf-133e-456b-8c19-8ad120b4fd8f"],
+Cell[43114, 863, 481, 11, 26, "Message",ExpressionUUID->"8db8be2c-e8f1-4251-a3a2-54204cd27b52"],
+Cell[43598, 876, 1066, 20, 42, "Message",ExpressionUUID->"9f8dfc0b-b437-4de1-a710-749a22ada1da"],
+Cell[44667, 898, 2514, 40, 124, "Message",ExpressionUUID->"29dcadb9-e012-4f7d-be4f-317c81f989da"],
+Cell[47184, 940, 1696, 48, 138, "Output",ExpressionUUID->"9d5fe9c6-ed55-4895-b60c-73b4f3c5ac9a"]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+
